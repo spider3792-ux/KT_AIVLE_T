@@ -201,6 +201,7 @@ test('question material is limited to Notion sections 1-2 plus attached files (�
   assert.ok(RUBRIC.includes('4. 한 줄 인사이트') && RUBRIC.includes('쓰지 않아요'));
 });
 
-test('the skill folder holds only SKILL.md and rubric.md', () => {
-  assert.deepEqual(readdirSync(SKILL_DIR).sort(), ['SKILL.md', 'rubric.md']);
+test('the skill folder holds only SKILL.md, rubric.md and review-note.md', () => {
+  assert.deepEqual(readdirSync(SKILL_DIR).sort(), ['SKILL.md', 'review-note.md', 'rubric.md']);
+  assert.ok(SKILL.includes('(review-note.md)'));
 });

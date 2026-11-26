@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { entryFor, upsertIndex, WEEK_ID } from './lib/publish-core.mjs';
 import { kstToday } from './lib/week-core.mjs';
+import { checkNote } from '../js/note-format.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -33,6 +34,26 @@ if (!existsSync(new URL(`../${setPath}`, import.meta.url))) fail(2, `세트 파�
 // 1. The set itself must pass before anything changes.
 if (run(process.execPath, ['scripts/validate-quiz.mjs', setPath]) !== 0) fail(1, '세트 검사를 통과하지 못해서 올리지 않았어요.');
 
+// 1b. The week's review note, when there is one, must pass and be built (npm run note) before it ships too.
+const notePath = `review/${id}.json`;
+const noteFiles = [];
+if (existsSync(new URL(`../${notePath}`, import.meta.url))) {
+  let note;
+  try {
+    note = readJson(notePath);
+  } catch (e) {
+    fail(1, `복습 노트 JSON을 읽지 못했어요: ${notePath}\n${e.message}`);
+  }
+  const problems = checkNote(note, id);
+  if (problems.length > 0) fail(1, [`복습 노트 검사를 통과하지 못해서 올리지 않았어요: ${notePath}`, ...problems.map((p) => `- ${p}`)].join('\n'));
+  const built = [`review/${id}.docx`, `review/${id}.pdf`];
+  if (!built.every((f) => existsSync(new URL(`../${f}`, import.meta.url)))) {
+    fail(1, `복습 노트 파일(.docx/.pdf)이 없어요. 먼저 npm run note -- ${id} 를 실행해 주세요.`);
+  }
+  noteFiles.push(notePath, ...built);
+  console.log(`복습 노트도 함께 올려요: ${notePath} · .docx · .pdf`);
+}
+
 // 2. Add (or replace) the week in the list, newest first.
 const today = opt('--today') ?? kstToday();
 const { index, replaced } = upsertIndex(readJson('quizzes/index.json'), entryFor(readJson(setPath), today));
@@ -42,12 +63,13 @@ console.log(`${replaced ? '교체' : '추가'}: ${id} → quizzes/index.json (�
 
 if (flag('--no-git')) process.exit(0);
 
-// 3. Commit only these two files, then push.
-if (run('git', ['add', '--', setPath, 'quizzes/index.json']) !== 0) fail(2, 'git add에 실패했어요.');
-const staged = spawnSync('git', ['diff', '--cached', '--quiet', '--', setPath, 'quizzes/index.json'], { cwd: ROOT });
+// 3. Commit only these files (the set, the list, and the note when there is one), then push.
+const paths = [setPath, 'quizzes/index.json', ...noteFiles];
+if (run('git', ['add', '--', ...paths]) !== 0) fail(2, 'git add에 실패했어요.');
+const staged = spawnSync('git', ['diff', '--cached', '--quiet', '--', ...paths], { cwd: ROOT });
 if (staged.status === 0) {
   console.log('바뀐 내용이 없어서 커밋하지 않았어요.');
-} else if (run('git', ['commit', '-m', `quiz: ${id} 주간 세트 올리기`, '--', setPath, 'quizzes/index.json']) !== 0) {
+} else if (run('git', ['commit', '-m', `quiz: ${id} 주간 세트 올리기`, '--', ...paths]) !== 0) {
   fail(2, 'git commit에 실패했어요.');
 }
 if (flag('--no-push')) process.exit(0);

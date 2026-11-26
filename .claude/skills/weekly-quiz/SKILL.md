@@ -16,7 +16,7 @@ description: >-
 ## 원칙
 
 - 승환에게 하는 말, 질문, 해설은 모두 한국어로 써요.
-- 쓰는 파일은 `work/<id>/records.json`, `work/<id>/set.json`, 그리고 승환이 확인한 뒤의 `quizzes/<id>.json` 뿐이에요.
+- 쓰는 파일은 `work/<id>/records.json`, `work/<id>/set.json`, `work/<id>/note.json`, 그리고 승환이 확인한 뒤의 `quizzes/<id>.json`과 `review/<id>.json` 뿐이에요 (`review/<id>.docx`·`.pdf`는 `npm run note` 스크립트가 만들어요).
 - `quizzes/index.json`은 직접 수정하지 않아요. 목록 추가는 11단계의 `npm run publish` 스크립트만 해요.
 - git 커밋·푸시를 직접 하는 것은 금지예요. 사이트에 올리는 일은 승환이 "올려 줘"라고 답한 뒤 11단계 스크립트로만 해요.
 - `.claude/skills/`의 다른 스킬과 `skills-lock.json`은 건드리지 않아요.
@@ -140,12 +140,15 @@ description: >-
 
 객관식마다 정답(answer)과 해설을 보지 않고 prompt, code, choices만 보고 다시 풀어 봐요 (Agent 도구가 있으면 그 필드만 준 새 서브에이전트에게 풀게 해요). 방어할 수 있는 보기가 정확히 하나여야 해요. 아니면 문제를 다시 쓰고 그 수정에 대해 8단계를 다시 해요.
 
+블라인드 확인이 끝나면 10문제의 개념 복습 노트 `work/<id>/note.json`을 써요. 형식과 짜임은 [review-note.md](review-note.md)를 따르고, 세트의 정답·해설·오답 보기에서만 내용을 가져와요 (강의 원본은 옮기지 않아요).
+
 ## 10단계 · 요약과 복사
 
 10문제와 정답, 쓴 출처, 예상 풀이 시간을 보여 주고 `quizzes/<id>.json`으로 복사할지 물어요.
 
 - 조용히 덮어쓰지 않아요. `quizzes/<id>.json`이 이미 있으면(예: 예시 세트 2026-W42) "교체 / 다른 id / 중단" 중 고르게 하고 답대로 해요. 다른 id면 YYYY-Www 형식으로 새 id를 물어 세트의 id도 바꿔요.
 - 복사한 뒤 `quizzes/<id>.json`을 `--sources work/<id>/records.json`으로 다시 검사하고 결과를 알려요.
+- 세트와 함께 `work/<id>/note.json`을 `review/<id>.json`으로 복사하고 `npm run note -- <id>`를 실행해 `review/<id>.docx`·`review/<id>.pdf`를 만들어요 (이 PC의 Word가 필요해요). 실패하면 한국어 메시지를 보여 주고 note.json만 고쳐요.
 - 이 단계에서는 `quizzes/index.json`을 건드리지 않고 커밋·푸시도 하지 않아요 (금지). 사이트에 올리는 일은 11단계예요.
 
 ## 11단계 · 사이트에 올리기
@@ -156,7 +159,7 @@ description: >-
 npm run publish -- <id>
 ```
 
-- 스크립트가 세트를 다시 검사하고, `quizzes/index.json` 맨 앞에 이번 주를 넣고(같은 id면 교체), 두 파일만 커밋해서 GitHub에 올려요.
+- 스크립트가 세트를 다시 검사하고, `quizzes/index.json` 맨 앞에 이번 주를 넣고(같은 id면 교체), 세트와 목록 두 파일을 커밋해서 GitHub에 올려요. `review/<id>.json`이 있으면 노트를 검사하고 `.docx`·`.pdf`까지 세 파일을 함께 올려요 (없으면 `npm run note -- <id>`를 먼저 하라고 멈춰요).
 - 실패하면 출력된 한국어 메시지를 그대로 보여 주고 멈춰요. 직접 git으로 고치지 않아요.
 - 성공하면 1~2분 뒤 https://spider3792-ux.github.io/KT_AIVLE_T/ 에서 새 주차가 보인다고 알려 주고, 스터디원에게 보낼 한 줄 안내(링크 포함)를 만들어 줘요.
 - 승환이 아직 올리지 않겠다고 하면, 나중에 `npm run publish -- <id>`로 올릴 수 있다고 알려 줘요.
