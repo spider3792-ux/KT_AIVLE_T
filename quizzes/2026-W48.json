@@ -1,0 +1,281 @@
+{
+  "id": "2026-W48",
+  "title": "IT인프라 2~3일차 복습",
+  "range": {
+    "from": "2026-11-20",
+    "to": "2026-11-23"
+  },
+  "estimatedMinutes": 14,
+  "sources": [
+    {
+      "id": "s1",
+      "author": "김준수",
+      "date": "2026-11-20",
+      "title": "김준수-IT인프라 2일차",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s3",
+      "author": "차승환",
+      "date": "2026-11-20",
+      "title": "차승환 - IT 인프라 2일차",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s5",
+      "author": "송지희",
+      "date": "2026-11-20",
+      "title": "송지희-IT 인프라 2일차",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s6",
+      "author": "노아영",
+      "date": "2026-11-20",
+      "title": "노아영-IT인프라 2일차",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s7",
+      "author": "정보경",
+      "date": "2026-11-20",
+      "title": "정보경-IT인프라2일차",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s8",
+      "author": "이주현",
+      "date": "2026-11-23",
+      "title": "이주현-it인프라3일차",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s10",
+      "author": "송지희",
+      "date": "2026-11-23",
+      "title": "송지희-IT 인프라 3일",
+      "subject": "IT인프라"
+    },
+    {
+      "id": "s11",
+      "author": "정보경",
+      "date": "2026-11-23",
+      "title": "정보경-IT인프라3일차",
+      "subject": "IT인프라"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "concept",
+      "type": "choice",
+      "prompt": "VPC 안에 서브넷 두 개를 만들고 이름을 각각 \"public-a\", \"private-a\"로 붙였어요. 어떤 서브넷이 실제로 퍼블릭 서브넷인지 판단하는 기준은 무엇인가요?",
+      "choices": [
+        "서브넷 이름에 public이 들어가 있는지",
+        "서브넷의 CIDR 범위가 더 넓은지",
+        "연결된 라우팅 테이블에 0.0.0.0/0 → 인터넷 게이트웨이(IGW) 경로가 있는지",
+        "서브넷에 NAT 게이트웨이로 가는 경로가 있는지"
+      ],
+      "answer": 2,
+      "explanation": "퍼블릭·프라이빗은 이름이 아니라 그 서브넷의 라우팅 테이블이 정해요.\n0.0.0.0/0이 IGW로 가면 퍼블릭, IGW로 가는 직접 경로가 없으면 프라이빗이에요.\n0.0.0.0/0 → NAT 게이트웨이는 프라이빗 서브넷이 밖으로 나갈 때 쓰는 경로예요.\n송지희(11/20): \"Public과 Private Subnet을 구분하는 핵심은 라우팅 테이블에 Internet Gateway로 향하는 직접 경로가 있느냐는 것\"",
+      "concept": {
+        "name": "퍼블릭·프라이빗 서브넷과 라우팅 테이블",
+        "ref": "Amazon VPC 문서 · Subnets for your VPC"
+      },
+      "sourceIds": [
+        "s5"
+      ]
+    },
+    {
+      "id": "q2",
+      "kind": "concept",
+      "type": "choice",
+      "prompt": "프라이빗 서브넷의 앱 서버가 보안 업데이트를 내려받으려고 NAT 게이트웨이를 만들었는데 인터넷에 나가지 못해요. 가장 먼저 의심할 설정 실수는 무엇인가요?",
+      "choices": [
+        "NAT 게이트웨이를 프라이빗 서브넷 안에 만들었다",
+        "NAT 게이트웨이에 인바운드 22번 포트를 열지 않았다",
+        "앱 서버에 퍼블릭 IP를 붙이지 않았다",
+        "VPC에 인터넷 게이트웨이가 두 개 이상 없다"
+      ],
+      "answer": 0,
+      "explanation": "NAT 게이트웨이는 퍼블릭 서브넷에 두고, 프라이빗 서브넷의 0.0.0.0/0을 NAT로 보내야 해요.\n흐름은 앱 서버 → NAT → IGW → 인터넷이라, NAT 자신이 IGW로 나갈 수 있는 자리에 있어야 해요.\nNAT를 쓰는 이유가 앱 서버에 퍼블릭 IP를 주지 않기 위해서이고, IGW는 VPC당 하나예요.\n정보경(11/20): \"프라이빗서브넷에생성하면작동하지않습니다—가장흔한설정실수!\"",
+      "concept": {
+        "name": "NAT 게이트웨이 배치",
+        "ref": "Amazon VPC 문서 · NAT gateways"
+      },
+      "sourceIds": [
+        "s7"
+      ]
+    },
+    {
+      "id": "q3",
+      "kind": "concept",
+      "type": "choice",
+      "prompt": "웹 서버로 들어오는 HTTP(80) 요청을 허용했어요. 보안 그룹과 네트워크 ACL(NACL)에서 \"응답이 다시 나가는 것\"에 대한 설명으로 맞는 것은 무엇인가요?",
+      "choices": [
+        "둘 다 상태 비저장이라, 둘 다 아웃바운드 규칙을 따로 열어야 한다",
+        "보안 그룹은 허용한 요청의 응답을 자동으로 내보내지만, NACL은 아웃바운드 규칙에서 응답도 따로 허용해야 한다",
+        "NACL은 응답을 자동으로 내보내지만, 보안 그룹은 아웃바운드 규칙을 따로 열어야 한다",
+        "둘 다 상태 저장이라, 인바운드만 열면 된다"
+      ],
+      "answer": 1,
+      "explanation": "보안 그룹은 인스턴스 단위의 상태 저장(Stateful) 방화벽이라, 들어온 요청의 응답은 자동으로 통과해요.\nNACL은 서브넷 단위의 상태 비저장(Stateless) 방화벽이라 인바운드와 아웃바운드를 각각 확인해요.\nNACL은 번호가 작은 규칙부터 보고, 처음 맞는 허용·거부를 적용해요.\n김준수(11/20): \"NACL은 서브넷 수준의 상태 비저장형 방화벽이다.\"",
+      "concept": {
+        "name": "보안 그룹과 NACL",
+        "ref": "Amazon VPC 문서 · Compare security groups and network ACLs"
+      },
+      "sourceIds": [
+        "s1"
+      ]
+    },
+    {
+      "id": "q4",
+      "kind": "concept",
+      "type": "choice",
+      "prompt": "Web·App·DB 3계층 서비스에서 DB 서버(5432 포트)의 보안 그룹 인바운드 소스를 무엇으로 두는 것이 가장 알맞나요?",
+      "choices": [
+        "0.0.0.0/0: 어디서든 접속할 수 있게 연다",
+        "Web 서버의 퍼블릭 IP 하나",
+        "App 서버들의 보안 그룹(sg-app)",
+        "관리자 집 IP와 Web 보안 그룹 둘 다"
+      ],
+      "answer": 2,
+      "explanation": "3계층에서는 바로 앞 계층만 다음 계층에 닿게 해요. DB는 App에서 오는 요청만 받으면 돼요.\n소스에 IP 대신 App 보안 그룹을 적으면, App 서버가 늘거나 바뀌어도 규칙을 고칠 필요가 없어요.\nDB를 인터넷이나 Web 계층에 직접 열면 한 곳이 뚫릴 때 데이터까지 노출돼요.\n노아영(11/20): \"DB는 App에서 오는 5432 요청을 받도록 각각의 인바운드 규칙에 소스 SG를 지정했다.\"",
+      "concept": {
+        "name": "3계층 구조와 보안 그룹 연결",
+        "ref": "Amazon VPC 문서 · Security group rules"
+      },
+      "sourceIds": [
+        "s6"
+      ]
+    },
+    {
+      "id": "q5",
+      "kind": "concept",
+      "type": "choice",
+      "prompt": "하나의 로드 밸런서로 /api/* 요청은 API 서버 묶음에, 나머지는 웹 서버 묶음에 보내고 싶어요. 어떤 로드 밸런서가 알맞고, 그 이유는 무엇인가요?",
+      "choices": [
+        "NLB: IP와 포트만 보므로 URL 경로별로 나눌 수 있다",
+        "ALB: L4에서 동작해 가장 빠르기 때문이다",
+        "NLB: L7에서 동작해 ALB보다 HTTP를 더 잘 이해한다",
+        "ALB: HTTP 요청 내용(경로·호스트 등)까지 보고 규칙으로 나눌 수 있다"
+      ],
+      "answer": 3,
+      "explanation": "ALB는 L7(응용 계층)에서 HTTP 내용을 읽어 경로·호스트 기반 규칙으로 대상 그룹을 고를 수 있어요.\nNLB는 L4(전송 계층)에서 IP와 포트만 보므로 더 빠르지만 URL 경로로 나누지 못해요.\n그래서 일반 웹 서비스는 ALB, TCP/UDP나 고정 IP가 필요하면 NLB를 써요.\n이주현(11/23): \"alb는 내용까지 보고 nlb는 주소만 봄. L7이 더 똑똑하지만 L4가 더 빠름\"",
+      "concept": {
+        "name": "ALB와 NLB",
+        "ref": "Elastic Load Balancing 문서 · Application Load Balancers"
+      },
+      "sourceIds": [
+        "s8"
+      ]
+    },
+    {
+      "id": "q6",
+      "kind": "concept",
+      "type": "choice",
+      "prompt": "로그인 상태를 각 서버의 메모리에 두고, ALB의 스티키 세션으로 같은 사용자를 같은 서버에만 보내고 있어요. 이 방식의 문제와 더 나은 설계로 알맞은 것은 무엇인가요?",
+      "choices": [
+        "문제 없음: 스티키 세션을 켜면 부하가 가장 고르게 나뉜다",
+        "그 서버가 죽으면 로그인이 풀린다 → 서버는 세션을 들고 있지 않게(stateless) 하고, 세션은 공용 저장소에 둔다",
+        "쿠키를 쓰기 때문에 HTTPS를 쓸 수 없다 → HTTP로 바꾼다",
+        "서버 수가 늘수록 세션이 자동 복제되어 메모리가 부족해진다 → 서버를 한 대로 줄인다"
+      ],
+      "answer": 1,
+      "explanation": "스티키 세션은 사용자를 한 서버에 묶어서, 그 서버가 죽으면 세션이 사라지고 부하도 고르게 나뉘지 않아요.\nAuto Scaling으로 서버를 늘리고 줄이는 효과도 떨어져요.\n그래서 서버는 세션을 갖지 않게 만들고, 세션은 모든 서버가 함께 쓰는 중앙 저장소에 둬요.\n송지희(11/23): \"staeless 서버(ec2 하나에 세션을 가지고 있지 않음) + 중앙 세션 스토어\"",
+      "concept": {
+        "name": "스티키 세션과 stateless 서버",
+        "ref": "Elastic Load Balancing 문서 · Sticky sessions for your Application Load Balancer"
+      },
+      "sourceIds": [
+        "s10"
+      ]
+    },
+    {
+      "id": "q7",
+      "kind": "concept",
+      "type": "short",
+      "prompt": "ALB 뒤에 있는 EC2에서 요청의 출발지 IP를 보면 모두 ALB의 IP로 찍혀요. 실제 사용자 IP를 알기 위해 ALB가 덧붙여 주는 HTTP 헤더 이름은 무엇인가요? (영어로)",
+      "answer": [
+        "X-Forwarded-For",
+        "X-Forwarded-For 헤더",
+        "XFF",
+        "X Forwarded For"
+      ],
+      "explanation": "ALB가 요청을 대신 전달하므로 서버 입장에서는 연결 상대가 ALB예요.\nALB는 원래 사용자의 IP를 X-Forwarded-For 헤더에 담아 뒤 서버로 넘겨요.\n접속 기록이나 IP별 제한을 할 때는 이 헤더 값을 읽어야 해요.\n정보경(11/23): \"X-Forwarded-For=어디를 거쳐서 이동하는지 원본사용자 정보 보관\"",
+      "concept": {
+        "name": "X-Forwarded-For 헤더",
+        "ref": "Elastic Load Balancing 문서 · HTTP headers and Application Load Balancers"
+      },
+      "sourceIds": [
+        "s11"
+      ]
+    },
+    {
+      "id": "q8",
+      "kind": "code",
+      "type": "choice",
+      "prompt": "프라이빗 서브넷에 연결된 라우팅 테이블이에요. 이 서브넷의 서버가 (가) 같은 VPC의 10.0.20.15로, (나) 외부의 52.10.3.7로 패킷을 보내면 각각 어디로 가나요?",
+      "code": "# 라우팅 테이블 rt-private\n# 대상(Destination)   타깃(Target)\n  10.0.0.0/16          local\n  0.0.0.0/0            nat-gw-1",
+      "choices": [
+        "(가) nat-gw-1, (나) nat-gw-1: 0.0.0.0/0이 모든 주소를 포함하므로",
+        "(가) local, (나) nat-gw-1: 더 구체적인(접두사가 긴) 경로가 먼저 선택되므로",
+        "(가) local, (나) 버려짐: 인터넷 게이트웨이 경로가 없으므로",
+        "(가) nat-gw-1, (나) local: 아래 줄 규칙이 우선이므로"
+      ],
+      "answer": 1,
+      "explanation": "10.0.20.15는 두 줄 모두에 맞지만, /16이 /0보다 구체적이라 local로 가요 (최장 접두사 일치).\n52.10.3.7은 0.0.0.0/0에만 맞아 NAT 게이트웨이로 가고, NAT가 IGW를 거쳐 밖으로 내보내요.\n규칙은 적힌 순서가 아니라 접두사 길이로 골라요.\n차승환(11/20): \"프라이빗 서브넷 | IGW 경로 없음 (외부로 나갈 땐 `0.0.0.0/0 → NAT`)\"",
+      "concept": {
+        "name": "라우팅 테이블과 최장 접두사 일치",
+        "ref": "Amazon VPC 문서 · Route priority"
+      },
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "id": "q9",
+      "kind": "code",
+      "type": "choice",
+      "prompt": "아래 서브넷에서 EC2 8대를 운영하다가 4대를 더 늘리려고 해요. 어떻게 될까요? (EC2 한 대에 사설 IP 하나씩 쓴다고 가정)",
+      "code": "# 서브넷 app-a\nCIDR       10.0.3.0/28\n사용 중    EC2 8대\n추가 계획  EC2 4대",
+      "choices": [
+        "/28은 주소 16개 중 AWS 예약 5개를 빼면 11개만 쓸 수 있어 12대는 들어가지 않는다",
+        "/28은 주소가 28개라 넉넉하게 들어간다",
+        "/28은 주소 16개를 모두 쓸 수 있어 12대가 들어간다",
+        "모자라면 서브넷의 CIDR을 /24로 바로 고쳐 넓히면 된다"
+      ],
+      "answer": 0,
+      "explanation": "/28은 앞 28비트를 고정해 남은 4비트, 즉 주소 16개예요. AWS는 서브넷마다 5개를 예약해 11개만 쓸 수 있어요.\n이미 있는 서브넷의 CIDR은 바꿀 수 없어서, 새 서브넷을 만들어야 해요.\n그래서 처음부터 지금 수요 + 확장 여유를 생각해 크기를 정해요 (예: VPC /16, 서브넷 /24).\n노아영(11/20): \"/24에는 주소가 256개 있지만 일반적인 AWS 서브넷에서는 예약된 5개를 빼고\"",
+      "concept": {
+        "name": "CIDR과 서브넷 크기",
+        "ref": "Amazon VPC 문서 · Subnet CIDR blocks"
+      },
+      "sourceIds": [
+        "s6"
+      ]
+    },
+    {
+      "id": "q10",
+      "kind": "code",
+      "type": "choice",
+      "prompt": "ALB와 Auto Scaling 그룹(ASG)으로 운영 중이에요. 아래 설정에서 EC2 한 대가 켜져 있지만 웹 앱이 멈춰 /health에 응답하지 않으면 어떻게 되나요?",
+      "code": "# Auto Scaling 그룹 web-asg\nmin / desired / max    2 / 2 / 4\n상태 확인 유형         EC2 + ELB\n대상 그룹 상태 확인    GET /health (200이면 정상)",
+      "choices": [
+        "EC2가 켜져 있으므로 아무 일도 일어나지 않는다",
+        "ALB만 그 서버로 요청을 보내지 않고, 서버 수는 1대로 계속 유지된다",
+        "ALB는 그 서버로 요청을 보내지 않고, ASG는 비정상으로 보고 새 서버로 교체해 2대를 맞춘다",
+        "ASG가 최대치인 4대까지 바로 늘린다"
+      ],
+      "answer": 2,
+      "explanation": "ALB의 상태 확인이 실패하면 그 서버를 분배에서 빼요. ALB는 교체는 하지 않아요.\nASG가 ELB 상태 확인도 쓰면, 켜져 있지만 응답 없는 서버도 비정상으로 보고 종료한 뒤 새로 만들어요.\ndesired가 2라서 다시 2대를 맞추고, 늘리는 것은 스케일링 정책이 정해요.\n이주현(11/23): \"ASG에서 ELB 상태 확인을 추가로 사용하면, EC2는 켜져있어도 웹서비스가 응답하지 않는 상황을 서버교체에 반영할 수 있음\"",
+      "concept": {
+        "name": "Health Check와 Auto Scaling 그룹",
+        "ref": "Amazon EC2 Auto Scaling 문서 · Health checks for instances in an Auto Scaling group"
+      },
+      "sourceIds": [
+        "s8"
+      ]
+    }
+  ]
+}
